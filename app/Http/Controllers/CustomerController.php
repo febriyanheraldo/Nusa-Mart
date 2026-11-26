@@ -2,131 +2,182 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Order;
 use App\Models\Product;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class CustomerController extends Controller
 {
     /**
-     * 1. Menampilkan Katalog Produk dari Seller
+     * Halaman Profil Pengguna
      */
-    public function index()
+    public function profil()
     {
-        // Eloquent ORM: Ambil produk aktif yang stoknya > 0 beserta data tokonya
-        $products = Product::with('store')
-            ->where('status', 'active')
-            ->where('stock', '>', 0)
+        $user = Auth::user();
+        if (!$user) {
+            return redirect()->route('login');
+        }
+
+        $orders = Order::with('store')
+            ->where('user_id', $user->id)
             ->latest()
-            ->paginate(12);
-
-        return view('customer.index', compact('products'));
-    }
-
-    /**
-     * 2. Menampilkan Detail Produk & Ulasan Pembeli
-     */
-    public function show(Product $product)
-    {
-        // SQL Query Builder: Ambil ulasan produk dari pembeli
-        $reviews = DB::table('reviews')
-            ->join('users', 'reviews.user_id', '=', 'users.id')
-            ->select('reviews.*', 'users.name as buyer_name')
-            ->where('reviews.product_id', $product->id)
-            ->orderBy('reviews.created_at', 'desc')
             ->get();
 
-        return view('customer.show', compact('product', 'reviews'));
+        $pendingOrdersCount = $orders->whereIn('status', ['pending', 'processing', 'shipped'])->count();
+        $completedOrdersCount = $orders->where('status', 'delivered')->count();
+
+        return view('profil', compact('user', 'orders', 'pendingOrdersCount', 'completedOrdersCount'));
     }
 
     /**
-     * 3. Proses Memesan / Membeli Produk (Checkout)
+     * Update Biodata Diri
      */
-    public function storeOrder(Request $request, Product$product)
+    public function updateProfile(Request $request)
     {
+        $user = Auth::user();
+        if (!$user) {
+            return redirect()->route('login');
+        }
+
         $request->validate([
-            'quantity' => 'required|integer|min:1|max:' . $product->stock,
-            'address'  => 'required|string|max:500',
+            'name'    => 'required|string|max:255',
+            'phone'   => 'nullable|string|max:20',
+            'gender'  => 'nullable|in:male,female',
+            'address' => 'nullable|string|max:500',
         ], [
-            'quantity.required' => 'Masukkan jumlah barang yang dibeli.',
-            'quantity.max'      => 'Jumlah pesanan melebihi stok yang tersedia.',
-            'address.required'  => 'Alamat pengiriman wajib diisi.',
+            'name.required' => 'Nama lengkap wajib diisi.',
         ]);
 
-        $totalPrice = $product->price * $request->quantity;
+        $user->update([
+            'name'    => $request->name,
+            'phone'   => $request->phone,
+            'gender'  => $request->gender,
+            'address' => $request->address,
+        ]);
 
-        // DB Transaction untuk menjamin keutuhan data pesanan & pengurangan stok
-        DB::transaction(function () use ($product, $request,$totalPrice) {
-            // A. Simpan Transaksi Order via Query Builder
-            $orderId = DB::table('orders')->insertGetId([
-                'user_id'          => auth()->id(),
-                'store_id'         => $product->store_id,
-                'order_number'     => 'ORD-' . strtoupper(uniqid()),
-                'total_price'      => $totalPrice,
-                'shipping_address' => $request->address,
-                'status'           => 'pending',
-                'created_at'       => now(),
-                'updated_at'       => now(),
-            ]);
+        return back()->with('success', 'Biodata diri Anda berhasil disimpan!');
+    }
 
-            // B. Simpan Item Pesanan
-            DB::table('order_items')->insert([
-                'order_id'   => $orderId,
-                'product_id' => $product->id,
-                'quantity'   => $request->quantity,
-                'price'      => $product->price,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
+    /**
+     * Update Keamanan / Password Akun
+     */
+    public function updatePassword(Request $request)
+    {
+        $user = Auth::user();
+        if (!$user) {
+            return redirect()->route('login');
+        }
 
-            // C. Kurangi Stok Produk Seller via Eloquent ORM
-            $product->decrement('stock',$request->quantity);
+        $request->validate([
+            'current_password' => 'required',
+            'password'         => 'required|min:6|confirmed',
+        ], [
+            'current_password.required' => 'Masukkan kata sandi saat ini.',
+            'password.required'         => 'Masukkan kata sandi baru.',
+            'password.min'              => 'Kata sandi minimal 6 karakter.',
+            'password.confirmed'        => 'Konfirmasi kata sandi baru tidak cocok.',
+        ]);
 
-            if ($product->stock <= 0) {$product->update(['status' => 'out_of_stock']);
+        if (!Hash::check($request->current_password, $user->password)) {
+            return back()->withErrors(['current_password' => 'Kata sandi saat ini tidak sesuai.']);
+        }
+
+        $user->update([
+            'password' => Hash::make($request->password),
+        ]);
+
+        return back()->with('success', 'Kata sandi akun Anda berhasil diperbarui!');
+    }
+
+    /**
+     * Halaman & Proses Lacak Pesanan
+     */
+    public function lacak(Request $request)
+    {
+        $query = trim((string) $request->input('q'));
+        $order = null;
+
+        if ($query !== '') {
+            $cleaned = ltrim($query, '#');
+            $order = Order::with(['user', 'store'])
+                ->where('order_code', $query)
+                ->orWhere('order_code', '#' . $cleaned)
+                ->orWhere('order_code', $cleaned)
+                ->orWhere('tracking_number', $query)
+                ->first();
+        }
+
+        return view('lacak-pesanan', compact('order', 'query'));
+    }
+
+    /**
+     * Checkout Pesanan Langsung (Beli Sekarang / Dari Keranjang)
+     */
+    public function checkout(Request $request)
+    {
+        $request->validate([
+            'product_id' => 'required|exists:products,id',
+            'quantity'   => 'required|integer|min:1',
+            'address'    => 'nullable|string|max:500',
+            'courier'    => 'nullable|string|max:100',
+        ]);
+
+        $product = Product::findOrFail($request->product_id);
+
+        if ($product->stock < $request->quantity) {
+            if ($request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => 'Stok produk tidak mencukupi.'], 400);
             }
+            return back()->with('error', 'Stok produk tidak mencukupi.');
+        }
+
+        // Tentukan user pembeli (jika login pakai auth, jika guest buatkan atau gunakan dummy)
+        $user = Auth::user();
+        if (!$user) {
+            $user = User::where('role', 'customer')->first();
+            if (!$user) {
+                $user = User::first();
+            }
+        }
+
+        $totalAmount = $product->price * $request->quantity;
+        $orderCode = 'ORD-' . date('Ymd') . '-' . strtoupper(Str::random(4));
+        $shippingAddress = $request->address ?: ($user->address ?: 'Jl. Pelajar Raya No. 10, Jakarta Selatan');
+        $courier = $request->courier ?: 'J&T Express';
+
+        $order = DB::transaction(function () use ($user, $product, $totalAmount, $orderCode, $shippingAddress, $courier, $request) {
+            $ord = Order::create([
+                'order_code'       => $orderCode,
+                'user_id'          => $user->id,
+                'store_id'         => $product->store_id,
+                'total_amount'     => $totalAmount,
+                'shipping_address' => $shippingAddress,
+                'courier'          => $courier,
+                'tracking_number'  => null,
+                'status'           => 'pending',
+            ]);
+
+            // Kurangi stok produk
+            $product->decrement('stock', $request->quantity);
+
+            return $ord;
         });
 
-        return redirect()->route('customer.orders')->with('success', 'Pesanan Anda berhasil dibuat!');
-    }
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success'    => true,
+                'message'    => 'Pesanan berhasil dibuat!',
+                'order_code' => $order->order_code,
+                'total'      => number_format($order->total_amount, 0, ',', '.'),
+            ]);
+        }
 
-    /**
-     * 4. Riwayat Pesanan Saya
-     */
-    public function myOrders()
-    {
-        $orders = DB::table('orders')
-            ->join('stores', 'orders.store_id', '=', 'stores.id')
-            ->select('orders.*', 'stores.name as store_name')
-            ->where('orders.user_id', auth()->id())
-            ->orderBy('orders.created_at', 'desc')
-            ->get();
-
-        return view('customer.orders', compact('orders'));
-    }
-
-    /**
-     * 5. Memberikan Ulasan & Rating Produk
-     */
-    public function storeReview(Request $request,$productId)
-    {
-        $request->validate([
-            'rating'  => 'required|integer|min:1|max:5',
-            'comment' => 'required|string|max:500',
-        ], [
-            'rating.required'  => 'Pilih bintang ulasan (1-5).',
-            'comment.required' => 'Tuliskan ulasan Anda tentang produk ini.',
-        ]);
-
-        // Simpan Ulasan via SQL Query Builder
-        DB::table('reviews')->insert([
-            'user_id'    => auth()->id(),
-            'product_id' => $productId,
-            'rating'     => $request->rating,
-            'comment'    => $request->comment,
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
-
-        return redirect()->back()->with('success', 'Terima kasih atas ulasan dan rating yang Anda berikan!');
+        return redirect()->route('lacak-pesanan', ['q' => $order->order_code])
+            ->with('success', "Pesanan {$order->order_code} berhasil dibuat! Silakan pantau pengiriman Anda.");
     }
 }

@@ -14,7 +14,7 @@
         <div class="banner-text">
             <span class="category-badge"><i class="fa-solid fa-layer-group"></i> JELAJAHI KATALOG NUSAMART</span>
             <h1 class="banner-title">Temukan Produk Berdasarkan Kategori</h1>
-            <p class="banner-subtitle">Pilih berbagai kategori favorit Anda mulai dari Elektronik, Fashion, Kecantikan, hingga Kebutuhan Rumah Tangga.</p>
+            <p class="banner-subtitle">Pilih berbagai kategori favorit Anda mulai dari Elektronik, Gadget, Fashion, hingga Kebutuhan Harian.</p>
         </div>
         <div class="banner-image-mockup">
             <div class="banner-img-placeholder">📦</div>
@@ -28,7 +28,7 @@
     <section class="section-container">
         <div class="section-header">
             <div class="section-title">
-                <h3 style="color: #7C3AED;"><i class="fa-solid fa-grid-2"></i> Kategori Pilihan NusaMart</h3>
+                <h3 style="color: #7C3AED;"><i class="fa-solid fa-layer-group"></i> Kategori Pilihan NusaMart</h3>
             </div>
         </div>
 
@@ -40,14 +40,14 @@
                     <div class="cat-card-icon" style="background-color: #EFF6FF; color: #3B82F6;">📱</div>
                     <div>
                         <h4>Elektronik & Gadget</h4>
-                        <p>12.4rb+ Produk</p>
+                        <p>Koleksi Gadget Terbaru</p>
                     </div>
                 </div>
                 <ul class="subcat-list">
-                    <li><a href="#">Handphone & Tablet</a></li>
-                    <li><a href="#">Laptop & Komputer</a></li>
-                    <li><a href="#">Audio & Headphone</a></li>
-                    <li><a href="#">Aksesoris HP</a></li>
+                    <li><a href="{{ route('home', ['category' => 'Elektronik & Audio']) }}">Audio & Headphone</a></li>
+                    <li><a href="{{ route('home', ['category' => 'Gadget & Wearable']) }}">Smartwatch & Gadget</a></li>
+                    <li><a href="{{ route('home', ['category' => 'Aksesoris Komputer']) }}">Laptop & Komputer</a></li>
+                    <li><a href="{{ route('home', ['search' => 'Wireless']) }}">Perangkat Wireless</a></li>
                 </ul>
             </div>
 
@@ -56,15 +56,15 @@
                 <div class="category-card-header">
                     <div class="cat-card-icon" style="background-color: #FAF5FF; color: #9333EA;">👔</div>
                     <div>
-                        <h4>Fashion Pria & Wanita</h4>
-                        <p>28.5rb+ Produk</p>
+                        <h4>Fashion & Pakaian</h4>
+                        <p>Trend Outfit Modern</p>
                     </div>
                 </div>
                 <ul class="subcat-list">
-                    <li><a href="#">Kemeja & Kaos</a></li>
-                    <li><a href="#">Celana & Jeans</a></li>
-                    <li><a href="#">Sepatu & Sneaker</a></li>
-                    <li><a href="#">Tas & Dompet</a></li>
+                    <li><a href="{{ route('home', ['category' => 'Pakaian & Fashion']) }}">Kemeja & Pakaian Pria</a></li>
+                    <li><a href="{{ route('home', ['search' => 'Celana']) }}">Celana & Jeans</a></li>
+                    <li><a href="{{ route('home', ['search' => 'Sepatu']) }}">Sepatu & Sneaker</a></li>
+                    <li><a href="{{ route('home', ['search' => 'Tas']) }}">Tas & Ransel</a></li>
                 </ul>
             </div>
 
@@ -74,14 +74,14 @@
                     <div class="cat-card-icon" style="background-color: #FFF1F2; color: #E11D48;">🧴</div>
                     <div>
                         <h4>Kecantikan & Perawatan</h4>
-                        <p>15.8rb+ Produk</p>
+                        <p>Produk Skincare Pilihan</p>
                     </div>
                 </div>
                 <ul class="subcat-list">
-                    <li><a href="#">Skincare & Sunscreen</a></li>
-                    <li><a href="#">Make Up & Cosmetik</a></li>
-                    <li><a href="#">Perawatan Tubuh</a></li>
-                    <li><a href="#">Parfumsi & Wewangian</a></li>
+                    <li><a href="{{ route('home', ['search' => 'Serum']) }}">Serum Wajah</a></li>
+                    <li><a href="{{ route('home', ['search' => 'Sunscreen']) }}">Sunscreen & UV</a></li>
+                    <li><a href="{{ route('home', ['search' => 'Perawatan']) }}">Perawatan Tubuh</a></li>
+                    <li><a href="{{ route('home', ['search' => 'Parfum']) }}">Parfum & Wewangian</a></li>
                 </ul>
             </div>
 
@@ -91,14 +91,14 @@
                     <div class="cat-card-icon" style="background-color: #FEF3C7; color: #D97706;">🫕</div>
                     <div>
                         <h4>Peralatan Rumah Tangga</h4>
-                        <p>9.2rb+ Produk</p>
+                        <p>Perlengkapan Dapur & Rumah</p>
                     </div>
                 </div>
                 <ul class="subcat-list">
-                    <li><a href="#">Dapur & Air Fryer</a></li>
-                    <li><a href="#">Perlengkapan Kamar</a></li>
-                    <li><a href="#">Rak & Dekorasi</a></li>
-                    <li><a href="#">Kebersihan Rumah</a></li>
+                    <li><a href="{{ route('home', ['search' => 'Air Fryer']) }}">Dapur & Air Fryer</a></li>
+                    <li><a href="{{ route('home', ['search' => 'Rak']) }}">Rak & Dekorasi</a></li>
+                    <li><a href="{{ route('home', ['search' => 'Kamar']) }}">Perlengkapan Kamar</a></li>
+                    <li><a href="{{ route('home', ['search' => 'Rumah']) }}">Kebersihan Rumah</a></li>
                 </ul>
             </div>
 
@@ -108,14 +108,14 @@
                     <div class="cat-card-icon" style="background-color: #ECFDF5; color: #10B981;">☕</div>
                     <div>
                         <h4>Makanan & Minuman</h4>
-                        <p>18.1rb+ Produk</p>
+                        <p>Kopi & Kuliner Nusantara</p>
                     </div>
                 </div>
                 <ul class="subcat-list">
-                    <li><a href="#">Kopi & Teh Nusantara</a></li>
-                    <li><a href="#">Camilan & Snack</a></li>
-                    <li><a href="#">Bumbu Dapur & Sembako</a></li>
-                    <li><a href="#">Makanan Instan</a></li>
+                    <li><a href="{{ route('home', ['search' => 'Kopi']) }}">Kopi Arabica & Robusta</a></li>
+                    <li><a href="{{ route('home', ['search' => 'Snack']) }}">Camilan & Snack</a></li>
+                    <li><a href="{{ route('home', ['search' => 'Bumbu']) }}">Bumbu Dapur & Rempah</a></li>
+                    <li><a href="{{ route('home', ['search' => 'Minuman']) }}">Minuman Segar</a></li>
                 </ul>
             </div>
 
@@ -125,14 +125,14 @@
                     <div class="cat-card-icon" style="background-color: #F0FDF4; color: #16A34A;">⚽</div>
                     <div>
                         <h4>Olahraga & Otomotif</h4>
-                        <p>7.6rb+ Produk</p>
+                        <p>Aktivitas Outdoor & Hobi</p>
                     </div>
                 </div>
                 <ul class="subcat-list">
-                    <li><a href="#">Perlengkapan Gym</a></li>
-                    <li><a href="#">Pakaian Olahraga</a></li>
-                    <li><a href="#">Aksesoris Motor</a></li>
-                    <li><a href="#">Aksesoris Mobil</a></li>
+                    <li><a href="{{ route('home', ['search' => 'Gym']) }}">Perlengkapan Gym</a></li>
+                    <li><a href="{{ route('home', ['search' => 'Sport']) }}">Pakaian Olahraga</a></li>
+                    <li><a href="{{ route('home', ['search' => 'Motor']) }}">Aksesoris Motor</a></li>
+                    <li><a href="{{ route('home', ['search' => 'Kacamata']) }}">Kacamata Polarized</a></li>
                 </ul>
             </div>
 
@@ -145,130 +145,37 @@
             <div class="section-title">
                 <h3 style="color: #0F172A;">Rekomendasi Produk Kategori Terpopuler</h3>
             </div>
-            <a href="#" class="see-all">Lihat Semua →</a>
+            <a href="{{ route('home') }}" class="see-all">Semua Katalog →</a>
         </div>
 
         <div class="product-grid recommendation-grid">
-            <!-- Item 1 -->
-            <div class="product-card">
-                <div class="product-thumb">📱</div>
-                <div class="product-info">
-                    <div>
-                        <div class="product-title">Apple iPhone 15 128GB Garansi Resmi</div>
-                        <div class="product-price">Rp 12.999.000</div>
-                    </div>
-                    <div class="product-meta">
-                        <span>Jakarta Pusat</span>
-                        <span>★ 4.9 • 4.8rb+ terjual</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Item 2 -->
-            <div class="product-card">
-                <div class="product-thumb">👔</div>
-                <div class="product-info">
-                    <div>
-                        <div class="product-title">Kemeja Oversize Unisex Cotton</div>
-                        <div class="product-price">Rp 89.900</div>
-                    </div>
-                    <div class="product-meta">
-                        <span>Kota Bandung</span>
-                        <span>★ 4.8 • 222 terjual</span>
+            @forelse($products ?? [] as $product)
+                <div class="product-card" style="display: flex; flex-direction: column; justify-content: space-between;">
+                    <div class="product-thumb">{{ $product->icon ?? '📦' }}</div>
+                    <div class="product-info" style="flex: 1; display: flex; flex-direction: column; justify-content: space-between;">
+                        <div>
+                            <div class="product-title">{{ $product->name }}</div>
+                            <div class="product-price">Rp {{ number_format($product->price, 0, ',', '.') }}</div>
+                        </div>
+                        <div class="product-meta" style="margin-top: 8px;">
+                            <span>{{ $product->location }}</span>
+                            <span>★ {{ $product->rating }} • {{ $product->sold }} terjual</span>
+                        </div>
+                        <div style="display: flex; gap: 6px; margin-top: 12px;">
+                            <button type="button" onclick="addToCart({ id: {{ $product->id }}, name: '{{ addslashes($product->name) }}', price: {{ $product->price }}, icon: '{{ $product->icon ?? '📦' }}' })" style="flex: 1; padding: 7px 4px; font-size: 11px; font-weight: 700; background: #F1F5F9; color: #0F172A; border: 1px solid #CBD5E1; border-radius: 6px; cursor: pointer;">
+                                +Keranjang
+                            </button>
+                            <button type="button" onclick="buyNow({{ $product->id }}, '{{ addslashes($product->name) }}', {{ $product->price }})" style="flex: 1; padding: 7px 4px; font-size: 11px; font-weight: 700; background: #7C3AED; color: white; border: none; border-radius: 6px; cursor: pointer;">
+                                Beli
+                            </button>
+                        </div>
                     </div>
                 </div>
-            </div>
-
-            <!-- Item 3 -->
-            <div class="product-card">
-                <div class="product-thumb">💻</div>
-                <div class="product-info">
-                    <div>
-                        <div class="product-title">Laptop Ultrabook 14 Inch Slim</div>
-                        <div class="product-price">Rp 8.749.000</div>
-                    </div>
-                    <div class="product-meta">
-                        <span>Kab. Tangerang</span>
-                        <span>★ 4.8 • 1.2rb+ terjual</span>
-                    </div>
+            @empty
+                <div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: #64748B;">
+                    Belum ada produk untuk kategori ini.
                 </div>
-            </div>
-
-            <!-- Item 4 -->
-            <div class="product-card">
-                <div class="product-thumb">👜</div>
-                <div class="product-info">
-                    <div>
-                        <div class="product-title">Tas Selempang Wanita Premium</div>
-                        <div class="product-price">Rp 79.500</div>
-                    </div>
-                    <div class="product-meta">
-                        <span>Jakarta Barat</span>
-                        <span>★ 4.8 • 1.2rb+ terjual</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Item 5 -->
-            <div class="product-card">
-                <div class="product-thumb">☕</div>
-                <div class="product-info">
-                    <div>
-                        <div class="product-title">Kopi Arabica Gayo 500gr Biji/Bubuk</div>
-                        <div class="product-price">Rp 98.000</div>
-                    </div>
-                    <div class="product-meta">
-                        <span>Kab. Aceh Tengah</span>
-                        <span>★ 4.8 • 1.2rb+ terjual</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Item 6 -->
-            <div class="product-card">
-                <div class="product-thumb">🎧</div>
-                <div class="product-info">
-                    <div>
-                        <div class="product-title">Headphone Wireless ANC Premium</div>
-                        <div class="product-price">Rp 679.000</div>
-                    </div>
-                    <div class="product-meta">
-                        <span>Kab. Tangerang</span>
-                        <span>★ 4.8 • 1.2rb+ terjual</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Item 7 -->
-            <div class="product-card">
-                <div class="product-thumb">🪴</div>
-                <div class="product-info">
-                    <div>
-                        <div class="product-title">Rak Serbaguna Minimalis Kayu</div>
-                        <div class="product-price">Rp 159.000</div>
-                    </div>
-                    <div class="product-meta">
-                        <span>Kab. Tangerang</span>
-                        <span>★ 4.8 • 1.2rb+ terjual</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Item 8 -->
-            <div class="product-card">
-                <div class="product-thumb">🧴</div>
-                <div class="product-info">
-                    <div>
-                        <div class="product-title">Sunscreen SPF 50 PA++++ Light</div>
-                        <div class="product-price">Rp 67.500</div>
-                    </div>
-                    <div class="product-meta">
-                        <span>Kab. Tangerang</span>
-                        <span>★ 4.8 • 1.2rb+ terjual</span>
-                    </div>
-                </div>
-            </div>
-
+            @endforelse
         </div>
     </section>
 

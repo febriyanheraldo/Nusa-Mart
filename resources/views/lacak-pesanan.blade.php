@@ -14,14 +14,14 @@
         <div class="banner-text">
             <span class="track-badge"><i class="fa-solid fa-truck-ramp-box"></i> REAL-TIME LOGISTICS TRACKING</span>
             <h1 class="banner-title">Lacak Pengiriman Pesanan Anda</h1>
-            <p class="banner-subtitle">Masukkan ID Order atau Nomor Resi pengiriman Anda untuk memantau keberadaan paket secara akurat.</p>
+            <p class="banner-subtitle">Masukkan ID Order (cth: ORD-20261126-7080) atau Nomor Resi pengiriman Anda untuk memantau keberadaan paket secara akurat.</p>
 
             <!-- Input Form Cek Resi / Order -->
-            <div class="track-search-box">
+            <form action="{{ route('lacak-pesanan') }}" method="GET" class="track-search-box">
                 <i class="fa-solid fa-barcode track-input-icon"></i>
-                <input type="text" id="trackInput" placeholder="Masukkan ID Order (cth: #ORD-9920) atau No. Resi...">
-                <button class="btn-track-submit" onclick="searchTracking()">Lacak Paket</button>
-            </div>
+                <input type="text" name="q" value="{{ $query ?? request('q') }}" placeholder="Masukkan ID Order (cth: ORD-20261126-7080) atau No. Resi..." required>
+                <button type="submit" class="btn-track-submit">Lacak Paket</button>
+            </form>
         </div>
         <div class="banner-image-mockup">
             <div class="banner-img-placeholder">🗺️</div>
@@ -31,89 +31,120 @@
 
     @include('components.category-menu')
 
-    <!-- Hasil Tracking Detail Status Pengiriman -->
-    <section class="section-container" id="trackingResult">
-        <div class="section-header">
-            <div class="section-title">
-                <h3 style="color: #2563EB;"><i class="fa-solid fa-box-open"></i> Detail Pengiriman: #ORD-9920</h3>
-            </div>
-            <span class="badge-status-shipped"><i class="fa-solid fa-truck-fast"></i> Dalam Pengiriman</span>
+    @if(session('success'))
+        <div style="background-color: #ECFDF5; border-left: 4px solid #10B981; color: #065F46; padding: 14px 18px; border-radius: 8px; margin-bottom: 24px; font-size: 14px; font-weight: 600;">
+            {{ session('success') }}
         </div>
+    @endif
 
-        <!-- Informasi Ringkas Pesanan -->
-        <div class="tracking-info-grid">
-            <div class="track-info-card">
-                <span class="info-label">Ekspedisi Logistik</span>
-                <strong class="info-value">J&T Express (JP98213821)</strong>
-            </div>
-            <div class="track-info-card">
-                <span class="info-label">Penerima</span>
-                <strong class="info-value">Siti Aminah</strong>
-            </div>
-            <div class="track-info-card">
-                <span class="info-label">Alamat Tujuan</span>
-                <strong class="info-value">Kec. Cilandak, Jakarta Selatan</strong>
-            </div>
-            <div class="track-info-card">
-                <span class="info-label">Estimasi Tiba</span>
-                <strong class="info-value" style="color: #059669;">15 Sep 2026 (Besok)</strong>
-            </div>
-        </div>
+    @if(!empty($query))
+        @if($order)
+            <!-- Hasil Tracking Detail Status Pengiriman Real -->
+            <section class="section-container" id="trackingResult">
+                <div class="section-header">
+                    <div class="section-title">
+                        <h3 style="color: #2563EB;"><i class="fa-solid fa-box-open"></i> Detail Pengiriman: {{ $order->order_code }}</h3>
+                    </div>
+                    @if($order->status === 'delivered')
+                        <span class="badge-status-shipped" style="background: #ECFDF5; color: #059669;"><i class="fa-solid fa-circle-check"></i> Pesanan Selesai</span>
+                    @elseif($order->status === 'shipped')
+                        <span class="badge-status-shipped"><i class="fa-solid fa-truck-fast"></i> Dalam Pengiriman</span>
+                    @elseif($order->status === 'processing')
+                        <span class="badge-status-shipped" style="background: #FEF3C7; color: #D97706;"><i class="fa-solid fa-box"></i> Sedang Dikemas Penjual</span>
+                    @else
+                        <span class="badge-status-shipped" style="background: #F1F5F9; color: #64748B;"><i class="fa-solid fa-clock"></i> Menunggu Konfirmasi</span>
+                    @endif
+                </div>
 
-        <!-- Timeline Tracking Progress -->
-        <div class="tracking-timeline">
+                <!-- Informasi Ringkas Pesanan -->
+                <div class="tracking-info-grid">
+                    <div class="track-info-card">
+                        <span class="info-label">Ekspedisi Logistik</span>
+                        <strong class="info-value">{{ $order->courier ?? 'J&T Express' }} ({{ $order->tracking_number ?? 'Belum terbit' }})</strong>
+                    </div>
+                    <div class="track-info-card">
+                        <span class="info-label">Penerima & Toko</span>
+                        <strong class="info-value">{{ $order->user->name ?? 'Pelanggan' }} • Toko {{ $order->store->name ?? 'NusaMart' }}</strong>
+                    </div>
+                    <div class="track-info-card">
+                        <span class="info-label">Alamat Tujuan</span>
+                        <strong class="info-value">{{ $order->shipping_address }}</strong>
+                    </div>
+                    <div class="track-info-card">
+                        <span class="info-label">Total Belanja</span>
+                        <strong class="info-value" style="color: #059669;">Rp {{ number_format($order->total_amount, 0, ',', '.') }}</strong>
+                    </div>
+                </div>
 
-            <div class="timeline-item active">
-                <div class="timeline-icon"><i class="fa-solid fa-truck-arrow-right"></i></div>
-                <div class="timeline-content">
-                    <h4>Paket Sedang Dalam Perjalanan ke Hub Jakarta</h4>
-                    <p>Paket telah keluar dari Drop Point Sidoarjo Utama dan dalam perjalanan transit via udara.</p>
-                    <span class="timeline-time">14 Sep 2026 - 08:30 WIB</span>
+                <!-- Timeline Tracking Progress Dinamis -->
+                <div class="tracking-timeline">
+                    @if($order->status === 'delivered')
+                        <div class="timeline-item active">
+                            <div class="timeline-icon"><i class="fa-solid fa-circle-check"></i></div>
+                            <div class="timeline-content">
+                                <h4>Paket Telah Berhasil Diterima</h4>
+                                <p>Paket telah sampai di alamat tujuan dan diterima oleh pembeli. Transaksi selesai.</p>
+                                <span class="timeline-time">{{ $order->updated_at->format('d M Y - H:i') }} WIB</span>
+                            </div>
+                        </div>
+                    @endif
+
+                    @if(in_array($order->status, ['shipped', 'delivered']))
+                        <div class="timeline-item {{ $order->status === 'shipped' ? 'active' : 'completed' }}">
+                            <div class="timeline-icon"><i class="fa-solid fa-truck-fast"></i></div>
+                            <div class="timeline-content">
+                                <h4>Paket Sedang Dalam Pengiriman Kurir</h4>
+                                <p>Kurir {{ $order->courier ?? 'Ekspedisi' }} (Resi: {{ $order->tracking_number ?? '-' }}) sedang mengantarkan paket menuju alamat penerima.</p>
+                                <span class="timeline-time">{{ $order->updated_at->format('d M Y - H:i') }} WIB</span>
+                            </div>
+                        </div>
+                    @endif
+
+                    @if(in_array($order->status, ['processing', 'shipped', 'delivered']))
+                        <div class="timeline-item {{ $order->status === 'processing' ? 'active' : 'completed' }}">
+                            <div class="timeline-icon"><i class="fa-solid fa-box"></i></div>
+                            <div class="timeline-content">
+                                <h4>Penjual Sedang Mengemas Produk</h4>
+                                <p>Penjual <strong>{{ $order->store->name ?? 'Toko' }}</strong> telah mengonfirmasi order dan sedang menyiapkan barang untuk diserahkan ke kurir.</p>
+                                <span class="timeline-time">{{ $order->created_at->format('d M Y - H:i') }} WIB</span>
+                            </div>
+                        </div>
+                    @endif
+
+                    <div class="timeline-item completed">
+                        <div class="timeline-icon"><i class="fa-solid fa-receipt"></i></div>
+                        <div class="timeline-content">
+                            <h4>Pesanan Berhasil Dibuat</h4>
+                            <p>Transaksi #{{ $order->order_code }} telah tercatat dalam sistem proteksi escrow NusaMart.</p>
+                            <span class="timeline-time">{{ $order->created_at->format('d M Y - H:i') }} WIB</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        @else
+            <section class="section-container" style="text-align: center; padding: 48px 20px;">
+                <div style="font-size: 48px; margin-bottom: 12px;">🔎</div>
+                <h3 style="font-size: 18px; color: #0F172A; margin-bottom: 8px;">Pesanan "{{ $query }}" Tidak Ditemukan</h3>
+                <p style="font-size: 14px; color: #64748B; max-width: 450px; margin: 0 auto 20px;">
+                    Pastikan nomor ID Order atau resi pengiriman yang Anda masukkan sudah benar.
+                </p>
+                <a href="{{ route('lacak-pesanan') }}" class="btn-banner" style="display: inline-block; padding: 8px 20px; font-size: 13px;">Cari Pesanan Lain</a>
+            </section>
+        @endif
+    @else
+        <!-- Contoh Simulasi Tampilan Lacak -->
+        <section class="section-container" id="trackingResult">
+            <div class="section-header">
+                <div class="section-title">
+                    <h3 style="color: #2563EB;"><i class="fa-solid fa-circle-info"></i> Petunjuk Pelacakan Pesanan</h3>
                 </div>
             </div>
-
-            <div class="timeline-item completed">
-                <div class="timeline-icon"><i class="fa-solid fa-warehouse"></i></div>
-                <div class="timeline-content">
-                    <h4>Paket Diterima di Pusat Sortir Sidoarjo</h4>
-                    <p>Paket telah diproses dan disortir oleh tim kurir J&T Express.</p>
-                    <span class="timeline-time">13 Sep 2026 - 21:15 WIB</span>
-                </div>
+            <div style="background: white; border: 1px solid #E2E8F0; border-radius: 12px; padding: 24px; color: #475569; line-height: 1.6;">
+                <p style="margin-bottom: 12px;">Ketikkan <strong>ID Order</strong> (contoh: <code>ORD-20261126-7080</code>) atau <strong>Nomor Resi</strong> kurir pada kotak pencarian di atas, lalu tekan <strong>Lacak Paket</strong>.</p>
+                <p>Status pengiriman paket akan diperbarui secara otomatis ketika kurir melakukan pemindaian barcode resi di setiap checkpoint transit.</p>
             </div>
-
-            <div class="timeline-item completed">
-                <div class="timeline-icon"><i class="fa-solid fa-box"></i></div>
-                <div class="timeline-content">
-                    <h4>Penjual Telah Memproses & Mengirim Paket</h4>
-                    <p>Paket diserahkan oleh Toko <strong>BajuKita Official</strong> ke kurir pengiriman.</p>
-                    <span class="timeline-time">13 Sep 2026 - 14:00 WIB</span>
-                </div>
-            </div>
-
-            <div class="timeline-item completed">
-                <div class="timeline-icon"><i class="fa-solid fa-circle-check"></i></div>
-                <div class="timeline-content">
-                    <h4>Pembayaran Berhasil Diverifikasi</h4>
-                    <p>Transaksi telah dikonfirmasi dan siap dikemas penjual.</p>
-                    <span class="timeline-time">12 Sep 2026 - 10:20 WIB</span>
-                </div>
-            </div>
-
-        </div>
-    </section>
+        </section>
+    @endif
 
 </main>
 @endsection
-
-@push('scripts')
-<script>
-    function searchTracking() {
-        const input = document.getElementById('trackInput').value;
-        if (input.trim() === '') {
-            alert('Silakan masukkan ID Order atau No. Resi terlebih dahulu!');
-        } else {
-            document.getElementById('trackingResult').scrollIntoView({ behavior: 'smooth' });
-        }
-    }
-</script>
-@endpush

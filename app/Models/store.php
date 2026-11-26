@@ -5,9 +5,11 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class store extends Model
+class Store extends Model
 {
     use HasFactory;
+
+    protected $table = 'stores';
 
     protected $fillable = ['user_id', 'name', 'slug', 'description', 'status'];
 
@@ -19,5 +21,10 @@ class store extends Model
     public function products()
     {
         return $this->hasMany(Product::class);
+    }
+
+    public function orders()
+    {
+        return $this->hasMany(Order::class);
     }
 }

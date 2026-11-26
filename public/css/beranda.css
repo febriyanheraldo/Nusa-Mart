@@ -9,9 +9,15 @@
 body {
   background-color: #F8FAFC;
   color: #0F172A;
-  padding-bottom: 60px;
-  width: 100vw;
   overflow-x: hidden;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.main-content {
+  flex: 1;
+  padding-bottom: 48px;
 }
 
 a {
@@ -539,6 +545,38 @@ a {
   background-color: #EA580C;
 }
 
+.site-footer {
+    background: #1f2937;
+    color: #d1d5db;
+}
+
+.site-footer .brand-logo {
+    color: #fff;
+}
+
+.footer-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 40px;
+    justify-content: space-between;
+    padding: 40px 0;
+}
+.footer-brand { max-width: 320px; }
+.footer-links h4 { color: #fff; margin-bottom: 12px; }
+.footer-links a {
+    display: block;
+    color: #d1d5db;
+    text-decoration: none;
+    margin-bottom: 8px;
+}
+.footer-links a:hover { color: #fff; }
+.footer-bottom {
+    border-top: 1px solid #374151;
+    text-align: center;
+    padding: 16px;
+    font-size: 14px;
+}
+
 @media (max-width: 1200px) {
   .full-container { padding: 0 24px; }
   .product-grid { grid-template-columns: repeat(4, 1fr); }
@@ -565,7 +603,7 @@ a {
   .brand-logo { font-size: 20px; }
   .logo-badge { width: 30px; height: 30px; font-size: 16px; }
   .section-container { padding: 20px 16px; border-radius: 14px; }
-  .filter-tabs { overflow-x: auto; whitespace: nowrap; padding-bottom: 8px; }
+  .filter-tabs { overflow-x: auto; white-space: nowrap; padding-bottom: 8px; }
   .product-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
   .recommendation-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
 }

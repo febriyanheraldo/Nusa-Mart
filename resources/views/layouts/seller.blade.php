@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="{{ asset('css/seller.css') }}">
     @stack('styles')
-</head>
+</head> 
 <body class="seller-body">
 
     <!-- Sidebar Navigasi Seller -->
@@ -32,8 +32,8 @@
                 <li class="nav-item {{ request()->routeIs('seller.dashboard') ? 'active' : '' }}">
                     <a href="{{ route('seller.dashboard') }}">📦 Pesanan Masuk</a>
                 </li>
-                <li class="nav-item {{ request()->routeIs('seller.produk*') ? 'active' : '' }}">
-                    <a href="{{ route('seller.produk') }}">🛍️ Katalog Produk</a>
+                <li class="nav-item {{ request()->routeIs('seller.produk1*') ? 'active' : '' }}">
+                    <a href="{{ route('seller.produk1') }}">🛍️ Katalog Produk</a>
                 </li>
                 <li class="nav-item {{ request()->routeIs('seller.dompet') ? 'active' : '' }}">
                     <a href="{{ route('seller.dompet') }}">💰 Dompet Toko</a>

@@ -38,15 +38,15 @@
 
     <!-- Slot Sesi Flash Sale -->
     <section class="flash-schedule-bar">
-        <div class="schedule-item active">
+        <div class="schedule-item active" onclick="switchSchedule(this)">
             <span class="time">00:00 - 12:00</span>
             <span class="status">Sedang Berlangsung</span>
         </div>
-        <div class="schedule-item">
+        <div class="schedule-item" onclick="switchSchedule(this)">
             <span class="time">12:00 - 18:00</span>
             <span class="status">Akan Datang</span>
         </div>
-        <div class="schedule-item">
+        <div class="schedule-item" onclick="switchSchedule(this)">
             <span class="time">18:00 - 24:00</span>
             <span class="status">Akan Datang</span>
         </div>
@@ -62,151 +62,43 @@
 
         <!-- Filter Kategori Flash Sale -->
         <div class="filter-tabs">
-            <div class="tab-item active">Semua Promo</div>
-            <div class="tab-item">Elektronik & Gadget</div>
-            <div class="tab-item">Fashion & Aksesoris</div>
-            <div class="tab-item">Kebutuhan Rumah</div>
-            <div class="tab-item">Kecantikan</div>
+            <div class="tab-item active" onclick="filterCategory('all', this)">Semua Promo</div>
+            <div class="tab-item" onclick="filterCategory('Elektronik & Audio', this)">Elektronik & Audio</div>
+            <div class="tab-item" onclick="filterCategory('Gadget & Wearable', this)">Gadget & Wearable</div>
+            <div class="tab-item" onclick="filterCategory('Aksesoris Komputer', this)">Aksesoris Komputer</div>
+            <div class="tab-item" onclick="filterCategory('Pakaian & Fashion', this)">Fashion & Pakaian</div>
         </div>
 
-        <div class="product-grid recommendation-grid">
-
-            <!-- Product Card 1 -->
-            <div class="product-card">
-                <span class="discount-badge">50% OFF</span>
-                <div class="product-thumb">🎧</div>
-                <div class="product-info">
-                    <div>
-                        <div class="product-title">TWS Bluetooth 5.3 Noise Cancelling</div>
-                        <div class="original-price">Rp 259.000</div>
-                        <div class="product-price">Rp 129.000</div>
-                    </div>
-                    <div class="stock-progress-container">
-                        <div class="stock-progress-bar" style="width: 85%;"></div>
-                        <span class="stock-text">Terjual 85%</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Product Card 2 -->
-            <div class="product-card">
-                <span class="discount-badge">30% OFF</span>
-                <div class="product-thumb">👟</div>
-                <div class="product-info">
-                    <div>
-                        <div class="product-title">Sepatu Running Pria Ultra Light</div>
-                        <div class="original-price">Rp 270.000</div>
-                        <div class="product-price">Rp 189.500</div>
-                    </div>
-                    <div class="stock-progress-container">
-                        <div class="stock-progress-bar" style="width: 60%;"></div>
-                        <span class="stock-text">Terjual 60%</span>
+        <div class="product-grid recommendation-grid" id="fsGrid">
+            @forelse($products ?? [] as $product)
+                <div class="product-card" data-category="{{ $product->category }}" style="display: flex; flex-direction: column; justify-content: space-between;">
+                    <span class="discount-badge">{{ $product->discount }}% OFF</span>
+                    <div class="product-thumb">{{ $product->icon ?? '⚡' }}</div>
+                    <div class="product-info" style="flex: 1; display: flex; flex-direction: column; justify-content: space-between;">
+                        <div>
+                            <div class="product-title">{{ $product->name }}</div>
+                            <div class="original-price">Rp {{ number_format($product->original_price, 0, ',', '.') }}</div>
+                            <div class="product-price">Rp {{ number_format($product->price, 0, ',', '.') }}</div>
+                        </div>
+                        <div class="stock-progress-container" style="margin-top: 8px;">
+                            <div class="stock-progress-bar" style="width: {{ $product->percent_sold ?? 65 }}%;"></div>
+                            <span class="stock-text">Terjual {{ $product->percent_sold ?? 65 }}%</span>
+                        </div>
+                        <div style="display: flex; gap: 6px; margin-top: 12px;">
+                            <button type="button" onclick="addToCart({ id: {{ $product->id }}, name: '{{ addslashes($product->name) }}', price: {{ $product->price }}, icon: '{{ $product->icon ?? '⚡' }}' })" style="flex: 1; padding: 7px 4px; font-size: 11px; font-weight: 700; background: #F1F5F9; color: #0F172A; border: 1px solid #CBD5E1; border-radius: 6px; cursor: pointer;">
+                                +Keranjang
+                            </button>
+                            <button type="button" onclick="buyNow({{ $product->id }}, '{{ addslashes($product->name) }}', {{ $product->price }})" style="flex: 1; padding: 7px 4px; font-size: 11px; font-weight: 700; background: #EA580C; color: white; border: none; border-radius: 6px; cursor: pointer;">
+                                Beli
+                            </button>
+                        </div>
                     </div>
                 </div>
-            </div>
-
-            <!-- Product Card 3 -->
-            <div class="product-card">
-                <span class="discount-badge">40% OFF</span>
-                <div class="product-thumb">🫕</div>
-                <div class="product-info">
-                    <div>
-                        <div class="product-title">Air Fryer Digital 4.5L Low Watt</div>
-                        <div class="original-price">Rp 915.000</div>
-                        <div class="product-price">Rp 549.000</div>
-                    </div>
-                    <div class="stock-progress-container">
-                        <div class="stock-progress-bar" style="width: 92%;"></div>
-                        <span class="stock-text">Hampir Habis!</span>
-                    </div>
+            @empty
+                <div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: #64748B;">
+                    Belum ada produk untuk sesi ini.
                 </div>
-            </div>
-
-            <!-- Product Card 4 -->
-            <div class="product-card">
-                <span class="discount-badge">50% OFF</span>
-                <div class="product-thumb">🧴</div>
-                <div class="product-info">
-                    <div>
-                        <div class="product-title">Serum Brightening Niacinamide 20ml</div>
-                        <div class="original-price">Rp 99.800</div>
-                        <div class="product-price">Rp 49.900</div>
-                    </div>
-                    <div class="stock-progress-container">
-                        <div class="stock-progress-bar" style="width: 45%;"></div>
-                        <span class="stock-text">Terjual 45%</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Product Card 5 -->
-            <div class="product-card">
-                <span class="discount-badge">50% OFF</span>
-                <div class="product-thumb">⌚</div>
-                <div class="product-info">
-                    <div>
-                        <div class="product-title">Smartwatch AMOLED Sport Edition</div>
-                        <div class="original-price">Rp 798.000</div>
-                        <div class="product-price">Rp 399.000</div>
-                    </div>
-                    <div class="stock-progress-container">
-                        <div class="stock-progress-bar" style="width: 78%;"></div>
-                        <span class="stock-text">Terjual 78%</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Product Card 6 -->
-            <div class="product-card">
-                <span class="discount-badge">40% OFF</span>
-                <div class="product-thumb">⌨️</div>
-                <div class="product-info">
-                    <div>
-                        <div class="product-title">Mechanical Keyboard RGB Wireless</div>
-                        <div class="original-price">Rp 765.000</div>
-                        <div class="product-price">Rp 459.000</div>
-                    </div>
-                    <div class="stock-progress-container">
-                        <div class="stock-progress-bar" style="width: 30%;"></div>
-                        <span class="stock-text">Terjual 30%</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Product Card 7 -->
-            <div class="product-card">
-                <span class="discount-badge">60% OFF</span>
-                <div class="product-thumb">🎒</div>
-                <div class="product-info">
-                    <div>
-                        <div class="product-title">Tas Ransel Laptop Anti Air Unisex</div>
-                        <div class="original-price">Rp 350.000</div>
-                        <div class="product-price">Rp 139.000</div>
-                    </div>
-                    <div class="stock-progress-container">
-                        <div class="stock-progress-bar" style="width: 88%;"></div>
-                        <span class="stock-text">Terjual 88%</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Product Card 8 -->
-            <div class="product-card">
-                <span class="discount-badge">70% OFF</span>
-                <div class="product-thumb">🕶️</div>
-                <div class="product-info">
-                    <div>
-                        <div class="product-title">Kacamata Polarized UV400 Sport</div>
-                        <div class="original-price">Rp 200.000</div>
-                        <div class="product-price">Rp 59.000</div>
-                    </div>
-                    <div class="stock-progress-container">
-                        <div class="stock-progress-bar" style="width: 95%;"></div>
-                        <span class="stock-text">Hampir Habis!</span>
-                    </div>
-                </div>
-            </div>
-
+            @endforelse
         </div>
     </section>
 
@@ -215,34 +107,41 @@
 
 @push('scripts')
 <script>
-    // Simple Interactive Countdown Timer Functionality
-    let hours = 1;
-    let minutes = 24;
-    let seconds = 50;
-
+    // Countdown Timer
+    let hours = 1, minutes = 24, seconds = 50;
     const hoursEl = document.getElementById('hours');
     const minutesEl = document.getElementById('minutes');
     const secondsEl = document.getElementById('seconds');
 
     setInterval(() => {
-        if (seconds > 0) {
-            seconds--;
-        } else {
-            if (minutes > 0) {
-                minutes--;
-                seconds = 59;
-            } else {
-                if (hours > 0) {
-                    hours--;
-                    minutes = 59;
-                    seconds = 59;
-                }
-            }
+        if (seconds > 0) seconds--;
+        else {
+            if (minutes > 0) { minutes--; seconds = 59; }
+            else { if (hours > 0) { hours--; minutes = 59; seconds = 59; } }
         }
-
         if (hoursEl) hoursEl.textContent = String(hours).padStart(2, '0');
         if (minutesEl) minutesEl.textContent = String(minutes).padStart(2, '0');
         if (secondsEl) secondsEl.textContent = String(seconds).padStart(2, '0');
     }, 1000);
+
+    function switchSchedule(el) {
+        document.querySelectorAll('.schedule-item').forEach(item => item.classList.remove('active'));
+        el.classList.add('active');
+        showToast('🕒 Menampilkan sesi promo: ' + el.querySelector('.time').innerText);
+    }
+
+    function filterCategory(cat, el) {
+        document.querySelectorAll('.filter-tabs .tab-item').forEach(item => item.classList.remove('active'));
+        el.classList.add('active');
+
+        const cards = document.querySelectorAll('#fsGrid .product-card');
+        cards.forEach(card => {
+            if (cat === 'all' || card.getAttribute('data-category') === cat) {
+                card.style.display = 'flex';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    }
 </script>
 @endpush

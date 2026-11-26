@@ -10,12 +10,12 @@
         <div class="banner-text">
             <span class="banner-tag">9.9 SUPER SHOPPING DAY</span>
             <h1 class="banner-title">Diskon Heboh sampai 90%</h1>
-            <p class="banner-subtitle">Belanja produk favorit, nikmati gratis ongkir se-Indonesia.</p>
-            <a href="#" class="btn-banner">Belanja Sekarang</a>
+            <p class="banner-subtitle">Belanja produk favorit, nikmati gratis ongkir se-Indonesia & proteksi transaksi.</p>
+            <a href="{{ route('flash-sale') }}" class="btn-banner">Belanja Sekarang →</a>
         </div>
         <div class="banner-image-mockup">
             <div class="banner-img-placeholder">🛍️</div>
-            <div class="banner-img-placeholder" style="height: 280px;">🧍‍♂️</div>
+            <div class="banner-img-placeholder" style="height: 280px;">⚡</div>
         </div>
     </section>
 
@@ -37,120 +37,90 @@
         </div>
 
         <div class="product-grid">
-            <!-- Dynamic Flash Sale Items (Looping Data dari Controller) -->
             @forelse($flashSaleProducts ?? [] as $product)
-                <div class="product-card">
+                <div class="product-card" style="display: flex; flex-direction: column; justify-content: space-between;">
                     <span class="discount-badge">{{ $product->discount }}% OFF</span>
                     <div class="product-thumb">{{ $product->icon ?? '📦' }}</div>
-                    <div class="product-info">
+                    <div class="product-info" style="flex: 1; display: flex; flex-direction: column; justify-content: space-between;">
                         <div>
                             <div class="product-title">{{ $product->name }}</div>
                             <div class="original-price">Rp {{ number_format($product->original_price, 0, ',', '.') }}</div>
                             <div class="product-price">Rp {{ number_format($product->price, 0, ',', '.') }}</div>
                         </div>
-                        <div class="product-meta">
+                        <div class="product-meta" style="margin-top: 8px;">
                             <span>{{ $product->location ?? 'Indonesia' }}</span>
-                            <span><span class="product-rating">★ {{ $product->rating ?? '4.8' }}</span> • {{ $product->sold ?? '0' }} terjual</span>
+                            <span><span class="product-rating">★ {{ $product->rating ?? '4.8' }}</span> • {{ $product->sold ?? '0' }}</span>
+                        </div>
+                        <div style="display: flex; gap: 6px; margin-top: 12px;">
+                            <button type="button" onclick="addToCart({ id: {{ $product->id }}, name: '{{ addslashes($product->name) }}', price: {{ $product->price }}, icon: '{{ $product->icon ?? '📦' }}' })" style="flex: 1; padding: 7px 4px; font-size: 11px; font-weight: 700; background: #F1F5F9; color: #0F172A; border: 1px solid #CBD5E1; border-radius: 6px; cursor: pointer;">
+                                +Keranjang
+                            </button>
+                            <button type="button" onclick="buyNow({{ $product->id }}, '{{ addslashes($product->name) }}', {{ $product->price }})" style="flex: 1; padding: 7px 4px; font-size: 11px; font-weight: 700; background: #EA580C; color: white; border: none; border-radius: 6px; cursor: pointer;">
+                                Beli
+                            </button>
                         </div>
                     </div>
                 </div>
             @empty
-                <!-- Dummy Static Fallback Jika Belum Ada Data DB -->
-                <div class="product-card">
-                    <span class="discount-badge">50% OFF</span>
-                    <div class="product-thumb">🎧</div>
-                    <div class="product-info">
-                        <div>
-                            <div class="product-title">TWS Bluetooth 5.3 Noise Cancelling</div>
-                            <div class="original-price">Rp 259.000</div>
-                            <div class="product-price">Rp 129.000</div>
-                        </div>
-                        <div class="product-meta">
-                            <span>Kab. Tangerang</span>
-                            <span><span class="product-rating">★ 4.8</span> • 1.2rb+ terjual</span>
-                        </div>
-                    </div>
-                </div>
-                <!-- Menampilkan item static lainnya -->
-                <div class="product-card">
-                    <span class="discount-badge">30% OFF</span>
-                    <div class="product-thumb">👟</div>
-                    <div class="product-info">
-                        <div>
-                            <div class="product-title">Sepatu Running Pria Ultra Light</div>
-                            <div class="original-price">Rp 270.000</div>
-                            <div class="product-price">Rp 189.500</div>
-                        </div>
-                        <div class="product-meta">
-                            <span>Kab. Tangerang</span>
-                            <span><span class="product-rating">★ 4.8</span> • 1.2rb+ terjual</span>
-                        </div>
-                    </div>
+                <div style="grid-column: 1 / -1; text-align: center; padding: 30px; color: #64748B;">
+                    Tidak ada produk flash sale saat ini.
                 </div>
             @endforelse
         </div>
     </section>
 
     <!-- Section Rekomendasi Produk -->
-    <section class="section-container">
+    <section class="section-container" id="katalog">
         <div class="section-header">
             <div class="section-title">
                 <h3 style="color: #0F172A;">Rekomendasi Produk</h3>
             </div>
-            <a href="#" class="see-all">Lihat Semua →</a>
+            <a href="{{ route('kategori') }}" class="see-all">Lihat Semua →</a>
         </div>
 
-        <!-- Filter Tabs -->
+        <!-- Filter Tabs Aktif -->
         <div class="filter-tabs">
-            <div class="tab-item active">Untuk Kamu</div>
-            <div class="tab-item">Terlaris</div>
-            <div class="tab-item">Harga Terbaik</div>
-            <div class="tab-item">Produk Lokal</div>
-            <div class="tab-item">Elektronik</div>
+            <a href="{{ route('home') }}" class="tab-item {{ empty($category) ? 'active' : '' }}" style="text-decoration: none; color: inherit;">Semua Produk</a>
+            <a href="{{ route('home', ['category' => 'Elektronik & Audio']) }}" class="tab-item {{ $category === 'Elektronik & Audio' ? 'active' : '' }}" style="text-decoration: none; color: inherit;">Elektronik</a>
+            <a href="{{ route('home', ['category' => 'Gadget & Wearable']) }}" class="tab-item {{ $category === 'Gadget & Wearable' ? 'active' : '' }}" style="text-decoration: none; color: inherit;">Gadget</a>
+            <a href="{{ route('home', ['category' => 'Aksesoris Komputer']) }}" class="tab-item {{ $category === 'Aksesoris Komputer' ? 'active' : '' }}" style="text-decoration: none; color: inherit;">Komputer</a>
+            <a href="{{ route('home', ['category' => 'Pakaian & Fashion']) }}" class="tab-item {{ $category === 'Pakaian & Fashion' ? 'active' : '' }}" style="text-decoration: none; color: inherit;">Fashion</a>
         </div>
+
+        @if(!empty($search))
+            <div style="margin-bottom: 16px; font-size: 14px; color: #64748B;">
+                Menampilkan hasil pencarian untuk: <strong>"{{ $search }}"</strong>
+                <a href="{{ route('home') }}" style="color: #2563EB; margin-left: 8px; font-size: 13px;">✕ Reset</a>
+            </div>
+        @endif
 
         <div class="product-grid recommendation-grid">
-            <!-- Dynamic Recommendation Products -->
             @forelse($recommendations ?? [] as $product)
-                <div class="product-card">
+                <div class="product-card" style="display: flex; flex-direction: column; justify-content: space-between;">
                     <div class="product-thumb">{{ $product->icon ?? '📱' }}</div>
-                    <div class="product-info">
+                    <div class="product-info" style="flex: 1; display: flex; flex-direction: column; justify-content: space-between;">
                         <div>
                             <div class="product-title">{{ $product->name }}</div>
                             <div class="product-price">Rp {{ number_format($product->price, 0, ',', '.') }}</div>
                         </div>
-                        <div class="product-meta">
+                        <div class="product-meta" style="margin-top: 8px;">
                             <span>{{ $product->location }}</span>
                             <span>★ {{ $product->rating }} • {{ $product->sold }} terjual</span>
+                        </div>
+                        <div style="display: flex; gap: 6px; margin-top: 12px;">
+                            <button type="button" onclick="addToCart({ id: {{ $product->id }}, name: '{{ addslashes($product->name) }}', price: {{ $product->price }}, icon: '{{ $product->icon ?? '📱' }}' })" style="flex: 1; padding: 7px 4px; font-size: 11px; font-weight: 700; background: #F1F5F9; color: #0F172A; border: 1px solid #CBD5E1; border-radius: 6px; cursor: pointer;">
+                                +Keranjang
+                            </button>
+                            <button type="button" onclick="buyNow({{ $product->id }}, '{{ addslashes($product->name) }}', {{ $product->price }})" style="flex: 1; padding: 7px 4px; font-size: 11px; font-weight: 700; background: #2563EB; color: white; border: none; border-radius: 6px; cursor: pointer;">
+                                Beli
+                            </button>
                         </div>
                     </div>
                 </div>
             @empty
-                <div class="product-card">
-                    <div class="product-thumb">📱</div>
-                    <div class="product-info">
-                        <div>
-                            <div class="product-title">Apple iPhone 15 128GB Garansi Resmi</div>
-                            <div class="product-price">Rp 12.999.000</div>
-                        </div>
-                        <div class="product-meta">
-                            <span>Jakarta Pusat</span>
-                            <span>★ 4.9 • 4.8rb+ terjual</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="product-card">
-                    <div class="product-thumb">👔</div>
-                    <div class="product-info">
-                        <div>
-                            <div class="product-title">Kemeja Oversize Unisex Cotton</div>
-                            <div class="product-price">Rp 89.900</div>
-                        </div>
-                        <div class="product-meta">
-                            <span>Kota Bandung</span>
-                            <span>★ 4.8 • 222 terjual</span>
-                        </div>
-                    </div>
+                <div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: #64748B;">
+                    <div style="font-size: 32px; margin-bottom: 8px;">🔍</div>
+                    <p style="font-weight: 600;">Tidak ada produk yang cocok dengan pencarian.</p>
                 </div>
             @endforelse
         </div>

@@ -5,15 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Admin Panel Dashboard - NusaMart')</title>
     <!-- Google Fonts & Font Awesome Icons -->
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
+    <!-- Chart.js for Admin Analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     @stack('styles')
 </head>
 <body class="admin-body">
 
     <!-- Sidebar Navigasi Admin -->
-    <aside class="admin-sidebar">
+    <aside class="admin-sidebar" style="display: flex; flex-direction: column; justify-content: space-between;">
         <div>
             <div class="brand">DASHBOARD<span> ADMIN</span></div>
             <ul class="nav-menu">
@@ -32,12 +34,21 @@
             </ul>
         </div>
 
-        <div class="admin-profile">
-            <div class="avatar">{{ strtoupper(substr(auth()->user()->name ?? 'A', 0, 1)) }}</div>
-            <div class="profile-info">
-                <h4>{{ auth()->user()->name ?? 'Admin System' }}</h4>
-                <p>Super Administrator</p>
+        <div>
+            <div class="admin-profile">
+                <div class="avatar">{{ strtoupper(substr(auth()->user()->name ?? 'A', 0, 1)) }}</div>
+                <div class="profile-info">
+                    <h4>{{ auth()->user()->name ?? 'Admin System' }}</h4>
+                    <p>Super Administrator</p>
+                </div>
             </div>
+
+            <form action="{{ route('logout') }}" method="POST" style="margin-top: 12px;">
+                @csrf
+                <button type="submit" style="width: 100%; background: #FFF1F2; border: 1px solid #FECDD3; color: #E11D48; padding: 10px; border-radius: 8px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 13px;">
+                    <i class="fa-solid fa-right-from-bracket"></i> Keluar
+                </button>
+            </form>
         </div>
     </aside>
 

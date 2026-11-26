@@ -5,6 +5,8 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Store;
+use App\Services\QrCodeService;
+use App\Services\BarcodeService;
 
 class Product extends Model
 {
@@ -32,7 +34,6 @@ class Product extends Model
 
     /**
      * Local Scope Eloquent: Hanya produk berstatus Aktif
-     * Penggunaan: Product::active()->get();
      */
     public function scopeActive($query)
     {
@@ -41,7 +42,6 @@ class Product extends Model
 
     /**
      * Local Scope Eloquent: Filter produk dengan stok menipis (< 5)
-     * Penggunaan: Product::lowStock()->get();
      */
     public function scopeLowStock($query)
     {
@@ -50,7 +50,6 @@ class Product extends Model
 
     /**
      * Local Scope Eloquent: Filter pencarian nama atau SKU
-     * Penggunaan: Product::search('headphone')->get();
      */
     public function scopeSearch($query, $keyword)
     {
@@ -66,5 +65,57 @@ class Product extends Model
     public function reviews()
     {
         return $this->hasMany(Review::class);
+    }
+
+    /**
+     * Accessor: Generate Crisp SVG QR Code
+     */
+    public function getQrCodeSvgAttribute(): string
+    {
+        $qr = new QrCodeService();
+        $payload = json_encode([
+            'sku' => $this->sku,
+            'name' => $this->name,
+            'price' => (float)$this->price,
+            'store' => $this->store->name ?? 'NusaMart',
+            'url' => route('home') . '?search=' . urlencode($this->sku)
+        ], JSON_UNESCAPED_SLASHES);
+
+        return $qr->generateSvg($payload, 160);
+    }
+
+    /**
+     * Accessor: Generate Base64 Data URI SVG QR Code
+     */
+    public function getQrCodeDataUriAttribute(): string
+    {
+        $qr = new QrCodeService();
+        $payload = json_encode([
+            'sku' => $this->sku,
+            'name' => $this->name,
+            'price' => (float)$this->price,
+            'store' => $this->store->name ?? 'NusaMart',
+            'url' => route('home') . '?search=' . urlencode($this->sku)
+        ], JSON_UNESCAPED_SLASHES);
+
+        return $qr->generateDataUri($payload, 200);
+    }
+
+    /**
+     * Accessor: Generate SVG Barcode (Code 128)
+     */
+    public function getBarcodeSvgAttribute(): string
+    {
+        $barcode = new BarcodeService();
+        return $barcode->generateSvg($this->sku, 200, 50);
+    }
+
+    /**
+     * Accessor: Generate Base64 Data URI SVG Barcode
+     */
+    public function getBarcodeDataUriAttribute(): string
+    {
+        $barcode = new BarcodeService();
+        return $barcode->generateDataUri($this->sku, 200, 50);
     }
 }
